@@ -17,22 +17,34 @@ const envSchema = z.object({
   R2_SECRET_ACCESS_KEY: z.string().min(1),
   R2_BUCKET: z.string().min(1),
   R2_PUBLIC_URL: z.string().url(),
-  CRON_SECRET: z.string().min(32),
-  UPSTASH_REDIS_REST_URL: z.string().url(),
-  UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
+  CRON_SECRET: z.string().min(1),
+  UPSTASH_REDIS_REST_URL: z.string().url().optional(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+  NEXT_PUBLIC_APP_URL: z.string().url().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
 
-function validateEnv(): Env {
-  const parsed = envSchema.safeParse(process.env);
+let _env: Env | null = null;
 
-  if (!parsed.success) {
-    console.error("Invalid environment variables:", parsed.error.flatten().fieldErrors);
-    throw new Error("Invalid environment variables");
+export function getEnv(): Env {
+  if (!_env) {
+    const parsed = envSchema.safeParse(process.env);
+    if (!parsed.success) {
+      console.error(
+        "Invalid environment variables:",
+        parsed.error.flatten().fieldErrors
+      );
+      throw new Error("Invalid environment variables");
+    }
+    _env = parsed.data;
   }
-
-  return parsed.data;
+  return _env;
 }
 
-export const env = validateEnv();
+// For backwards compatibility - lazy getter
+export const env = new Proxy({} as Env, {
+  get(_target, prop) {
+    return getEnv()[prop as keyof Env];
+  },
+});
