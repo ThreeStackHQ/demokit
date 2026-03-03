@@ -1,0 +1,13 @@
+{
+  "name": "@demokit/player",
+  "version": "0.0.0",
+  "private": true,
+  "main": "dist/player.js",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --minify --format=iife --global-name=DemoKit --outfile=dist/player.js --target=es2020"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.3"
+  }
+}
