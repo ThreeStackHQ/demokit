@@ -2,15 +2,7 @@ import { auth } from "@/lib/auth";
 import { db, demos, demoSteps, workspaces } from "@demokit/db";
 import { eq, and } from "drizzle-orm";
 import { NextResponse } from "next/server";
-
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
+import { escapeHtml } from "@/lib/escape";
 
 async function verifyDemoOwnership(demoId: string, userId: string) {
   const workspace = await db.query.workspaces.findFirst({

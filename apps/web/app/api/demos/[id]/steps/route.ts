@@ -10,6 +10,7 @@ const MAGIC_BYTES = {
   jpeg: [0xff, 0xd8, 0xff],
   png: [0x89, 0x50, 0x4e, 0x47],
   webp: [0x52, 0x49, 0x46, 0x46],
+  gif: [0x47, 0x49, 0x46, 0x38],
 } as const;
 
 function detectMimeType(buffer: Uint8Array): string | null {
@@ -17,6 +18,7 @@ function detectMimeType(buffer: Uint8Array): string | null {
   if (MAGIC_BYTES.jpeg.every((b, i) => bytes[i] === b)) return "image/jpeg";
   if (MAGIC_BYTES.png.every((b, i) => bytes[i] === b)) return "image/png";
   if (MAGIC_BYTES.webp.every((b, i) => bytes[i] === b)) return "image/webp";
+  if (MAGIC_BYTES.gif.every((b, i) => bytes[i] === b)) return "image/gif";
   return null;
 }
 
@@ -59,7 +61,7 @@ export async function POST(
   const mimeType = detectMimeType(buffer);
   if (!mimeType) {
     return NextResponse.json(
-      { error: "Invalid image format. Must be JPEG, PNG, or WebP" },
+      { error: "Invalid image format. Must be JPEG, PNG, WebP, or GIF" },
       { status: 400 }
     );
   }
@@ -69,7 +71,9 @@ export async function POST(
       ? "jpg"
       : mimeType === "image/png"
         ? "png"
-        : "webp";
+        : mimeType === "image/gif"
+          ? "gif"
+          : "webp";
   const key = `demos/${params.id}/${nanoid()}.${ext}`;
 
   const r2 = getR2();

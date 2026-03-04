@@ -2,6 +2,7 @@ import { db, workspaces, demos, demoAnalytics } from "@demokit/db";
 import { eq, and, gte } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
+import { escapeHtml } from "@/lib/escape";
 
 export async function GET(req: Request) {
   const authHeader = req.headers.get("authorization");
@@ -94,7 +95,7 @@ export async function GET(req: Request) {
     .map(
       (d, i) => `
   <div style="background:#1a1a1a;border-radius:8px;padding:14px 16px;margin:8px 0;border-left:3px solid #7c3aed">
-    <p style="margin:0;font-weight:600">${i + 1}. ${d.demo.title}</p>
+    <p style="margin:0;font-weight:600">${i + 1}. ${escapeHtml(d.demo.title)}</p>
     <p style="margin:4px 0 0;color:#aaa;font-size:14px">${d.views7d} views · ${d.leads7d} leads</p>
   </div>`
     )
